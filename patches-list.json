@@ -1,5 +1,63 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file. If you are not using semantic release, then on every release regenerate this file by running \"./gradlew generatePatchesList\" and commit patches-list.json with patches-bundle.json",
-  "version": "0.0.0",
-  "patches": []
+  "version": "1.0.0-dev.1",
+  "patches": [
+    {
+      "name": "Headset seek",
+      "description": "The next and previous buttons of a headset seek in long tracks, instead of skipping to another track.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.soundcloud.android",
+          "name": "SoundCloud",
+          "description": null,
+          "apkFileType": "APKM",
+          "appIconColor": "#FF5500",
+          "signatures": [
+            "aff930d671fa0a57b8c41d1678cc2a8ea717075a74e346942a140afa441339d2"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "2026.08.26-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 32,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": [
+        {
+          "key": "forwardSeconds",
+          "title": "Seconds forward",
+          "description": "How far the next button seeks forward.",
+          "required": false,
+          "type": "kotlin.Int",
+          "default": 30,
+          "values": null
+        },
+        {
+          "key": "backwardSeconds",
+          "title": "Seconds backward",
+          "description": "How far the previous button seeks backward.",
+          "required": false,
+          "type": "kotlin.Int",
+          "default": 30,
+          "values": null
+        },
+        {
+          "key": "minimumTrackMinutes",
+          "title": "Minimum track length in minutes",
+          "description": "Only tracks longer than this are seeked. 0 seeks in every track.",
+          "required": false,
+          "type": "kotlin.Int",
+          "default": 10,
+          "values": null
+        }
+      ]
+    }
+  ]
 }
