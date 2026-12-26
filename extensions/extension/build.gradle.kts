@@ -5,3 +5,7 @@ extension {
 android {
     namespace = "app.abelwillems.extension"
 }
+
+dependencies {
+    compileOnly(libs.annotation)
+}
