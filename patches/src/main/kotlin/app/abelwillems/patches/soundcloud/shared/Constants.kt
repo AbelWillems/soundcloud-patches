@@ -14,6 +14,7 @@ object Constants {
             "aff930d671fa0a57b8c41d1678cc2a8ea717075a74e346942a140afa441339d2"
         ),
         targets = listOf(
+            AppTarget(version = "2026.12.03-release", minSdk = 32),
             AppTarget(version = "2026.08.26-release", minSdk = 32)
         )
     )

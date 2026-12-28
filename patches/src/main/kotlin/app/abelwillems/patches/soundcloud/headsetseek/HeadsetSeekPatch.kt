@@ -1,6 +1,7 @@
 package app.abelwillems.patches.soundcloud.headsetseek
 
 import app.abelwillems.patches.soundcloud.shared.Constants.COMPATIBILITY_SOUNDCLOUD
+import app.morphe.patcher.patch.classDefBy
 import app.morphe.patcher.patch.intSliderOption
 import app.morphe.patcher.patch.patch
 import app.morphe.patcher.util.addMethod
@@ -9,7 +10,9 @@ import app.morphe.patcher.util.returnEarly
 private const val EXTENSION_CLASS =
     "Lapp/abelwillems/extension/soundcloud/headsetseek/HeadsetSeekPatch;"
 
-private const val SESSION_COMPAT = "Landroid/support/v4/media/session/MediaSessionCompat"
+/** The androidx class that holds the media session. The classes for newer Android versions extend it. */
+private const val SESSION_IMPL_CLASS =
+    "Landroid/support/v4/media/session/MediaSessionCompat\$MediaSessionImplApi21;"
 
 // Keep these in sync with SeekSettings in the extension.
 private const val SEEK_SECONDS_MIN = 5
@@ -66,27 +69,36 @@ val headsetSeekPatch = patch(
             SeekSettingFingerprint(name).method.returnEarly(value)
         }
 
-        // The session is only accessible from the package of the androidx class.
-        val getMediaSessionMethod = MediaSessionCompatCallbackFingerprint.classDef.addMethod(
+        val callbackClass = MediaButtonEventFingerprint.classDef
+        val sessionImplField = callbackClass.fields.single { it.type == "Ljava/lang/ref/WeakReference;" }
+        val sessionField = classDefBy(SESSION_IMPL_CLASS).fields.single {
+            it.type == "Landroid/media/session/MediaSession;"
+        }
+
+        // The session is only accessible from the package of the androidx classes.
+        val getMediaSessionMethod = callbackClass.addMethod(
             name = "patch_getMediaSession",
             returnType = "Ljava/lang/Object;",
             smali = """
-                iget-object v0, p0, $SESSION_COMPAT${'$'}Callback;->mSessionImpl:Ljava/lang/ref/WeakReference;
+                iget-object v0, p0, $sessionImplField
                 invoke-virtual { v0 }, Ljava/lang/ref/WeakReference;->get()Ljava/lang/Object;
                 move-result-object v0
-                if-eqz v0, :done
-                check-cast v0, $SESSION_COMPAT${'$'}MediaSessionImpl;
-                invoke-interface { v0 }, $SESSION_COMPAT${'$'}MediaSessionImpl;->getMediaSession()Ljava/lang/Object;
-                move-result-object v0
-                :done
+                instance-of v1, v0, $SESSION_IMPL_CLASS
+                if-nez v1, :get_session
+                const/4 v0, 0x0
+                return-object v0
+                :get_session
+                check-cast v0, $SESSION_IMPL_CLASS
+                iget-object v0, v0, $sessionField
                 return-object v0
             """
         )
 
         // The player does not override this method, so other media sessions
         // in the app, such as the one of Google Cast, are not changed.
+        val mediaButtonEventMethod = MediaButtonEventFingerprint.originalMethod
         PlayerSessionCallbackFingerprint.classDef.addMethod(
-            name = "onMediaButtonEvent",
+            name = mediaButtonEventMethod.name,
             returnType = "Z",
             parameters = listOf("Landroid/content/Intent;"),
             smali = """
@@ -95,7 +107,7 @@ val headsetSeekPatch = patch(
                 invoke-static { v0, p1 }, $EXTENSION_CLASS->onMediaButtonEvent(Ljava/lang/Object;Landroid/content/Intent;)Z
                 move-result v0
                 if-nez v0, :handled
-                invoke-super { p0, p1 }, ${MediaSessionCompatCallbackFingerprint.originalMethod}
+                invoke-super { p0, p1 }, $mediaButtonEventMethod
                 move-result v0
                 :handled
                 return v0
