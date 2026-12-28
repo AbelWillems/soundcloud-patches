@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-26T22:02:26",
-  "description": "## 1.0.0-dev.1 (2026-12-26)\n\n### ✨ New Features\n\n* Add `Headset seek` patch for SoundCloud ([e6a81bc](https://github.com/AbelWillems/soundcloud-patches/commit/e6a81bc6158d2ffa10243726e70e29d982ecdce1))",
-  "download_url": "https://github.com/AbelWillems/soundcloud-patches/releases/download/v1.0.0-dev.1/patches-1.0.0-dev.1.mpp",
+  "created_at": "2026-12-28T11:55:53",
+  "description": "## [1.0.0-dev.2](https://github.com/AbelWillems/soundcloud-patches/compare/v1.0.0-dev.1...v1.0.0-dev.2) (2026-12-28)\n\n### ✨ New Features\n\n* Support SoundCloud 2026.12.03 ([d473979](https://github.com/AbelWillems/soundcloud-patches/commit/d473979a064e90b1b89233437692808fed129793))",
+  "download_url": "https://github.com/AbelWillems/soundcloud-patches/releases/download/v1.0.0-dev.2/patches-1.0.0-dev.2.mpp",
   "signature_download_url": "",
-  "version": "1.0.0-dev.1"
+  "version": "1.0.0-dev.2"
 }
